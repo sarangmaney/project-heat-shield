@@ -103,6 +103,8 @@
   };
 
   // ---- loading ------------------------------------------------------------
+  // the address of a picture that the loader has already fetched
+  HS.src = n => (window.HSPRE && window.HSPRE.src[n]) || ('assets/img/' + n + '.webp');
   HS.loadImage = function (name, src) {
     return new Promise(res => {
       const im = new Image();

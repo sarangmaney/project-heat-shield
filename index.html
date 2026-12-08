@@ -5,34 +5,46 @@
 <title>Project Heat Shield</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<link rel="stylesheet" href="css/style.css?v=14">
+<link rel="stylesheet" href="css/style.css?v=15">
 <script>
 // Start every download at once, before the rest of the page's code arrives. Nothing is shown until all of it is in.
 (function () {
-  var TEX = ['field_sun', 'farmer_ai', 'leaf_real', 'rows_real', 'jowar_unsprayed', 'field_rows', 'film_macro', 'chickpea_film', 'plot_1', 'plot_2', 'plot_3', 'plot_4', 'rep_spray', 'rep_mix'];
+  // largest first, so the two connections below carry about the same load
+  var PICS = ['rows_real', 'leaf_real', 'jowar_unsprayed', 'field_sun', 'field_rows', 'chickpea_film', 'farmer_ai', 'rep_spray', 'film_macro', 'chart_s3', 'plot_4', 'plot_2', 'plot_1', 'chart_s2', 'chart_s1', 'plot_3', 'rep_mix', 'taran_logo'];
   var DOM = ['chart_s1', 'chart_s2', 'chart_s3', 'taran_logo'], OPT = ['earth', 'drone', 'materials', 'dry_flower'];
-  var GEO = ['world', 'mh_state', 'mh_districts', 'mh_talukas', 'mh_hex'];
-  var P = window.HSPRE = { img: {}, geo: {}, dom: DOM, failed: [], done: 0, total: TEX.length + DOM.length + GEO.length };
+  var GEO = ['mh_talukas', 'mh_hex', 'mh_districts', 'world', 'mh_state'];
+  var P = window.HSPRE = { img: {}, geo: {}, src: {}, dom: DOM, failed: [], done: 0, total: PICS.length + GEO.length };
   function tick() { P.done++; var b = document.getElementById('bar'), n = document.getElementById('pct'), f = Math.round(100 * P.done / P.total); if (b) b.style.width = f + '%'; if (n) n.textContent = f + '%'; }
-  function image(n, ext, needed) {
-    P.img[n] = new Promise(function (res) {
-      var tries = 0;
-      (function go() {
-        var im = new Image();
-        im.onload = function () { var once = false, ok = function () { if (once) return; once = true; if (needed) tick(); res(im); }; (im.decode ? im.decode() : Promise.resolve()).catch(function () { }).then(ok); setTimeout(ok, 3000); };
-        im.onerror = function () { if (needed && ++tries < 3) return setTimeout(go, 600); if (needed) { P.failed.push(n); tick(); } res(null); };
-        im.src = 'assets/img/' + n + ext + (tries ? '?retry=' + tries : '');
-      })();
+  function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  // A browser keeps one connection to a site. Requests sent without credentials travel on a second one,
+  // so alternating the two roughly doubles the speed on a slow line.
+  var turn = 0; function lane() { return (turn++ % 2) ? 'omit' : 'same-origin'; }
+  function get(url, mode, tries) {
+    return fetch(url, { credentials: mode }).then(function (r) { if (!r.ok) throw 0; return r; })
+      .catch(function () { if (tries > 1) return wait(600).then(function () { return get(url, mode, tries - 1); }); throw 0; });
+  }
+  // the smaller AVIF pictures where the browser can show them, WebP otherwise
+  var avif = new Promise(function (res) { var i = new Image(); i.onload = function () { res(i.width === 2); }; i.onerror = function () { res(false); }; i.src = 'data:image/avif;base64,AAAAIGZ0eXBhdmlmAAAAAGF2aWZtaWYxbWlhZk1BMUIAAADrbWV0YQAAAAAAAAAhaGRscgAAAAAAAAAAcGljdAAAAAAAAAAAAAAAAAAAAAAOcGl0bQAAAAAAAQAAAB5pbG9jAAAAAEQAAAEAAQAAAAEAAAETAAAAGAAAAChpaW5mAAAAAAABAAAAGmluZmUCAAAAAAEAAGF2MDFDb2xvcgAAAABqaXBycAAAAEtpcGNvAAAAFGlzcGUAAAAAAAAAAgAAAAIAAAAQcGl4aQAAAAADCAgIAAAADGF2MUOBAAwAAAAAE2NvbHJuY2x4AAEADQAGgAAAABdpcG1hAAAAAAAAAAEAAQQBAoMEAAAAIG1kYXQSAAoFGAA2BCAyDRgACiiihAAArvAR8xA='; });
+  function picture(url, mode, tries) {
+    return get(url, mode, tries).then(function (r) { return r.blob(); }).then(function (b) {
+      return new Promise(function (res, rej) {
+        var u = URL.createObjectURL(b), im = new Image();
+        im.onload = function () { var once = false, ok = function () { if (!once) { once = true; res([im, u]); } }; (im.decode ? im.decode() : Promise.resolve()).catch(function () { }).then(ok); setTimeout(ok, 3000); };
+        im.onerror = rej; im.src = u;
+      });
     });
   }
-  TEX.concat(DOM).forEach(function (n) { image(n, '.webp', true); });
-  OPT.forEach(function (n) { image(n, '.jpg', false); });
+  PICS.forEach(function (n) {
+    var mode = lane();
+    P.img[n] = avif.then(function (ok) {
+      var web = function () { return picture('assets/img/' + n + '.webp', mode, 3); };
+      return ok ? picture('assets/img/' + n + '.avif', mode, 2).catch(web) : web();
+    }).then(function (r) { P.src[n] = r[1]; tick(); return r[0]; }, function () { P.failed.push(n); tick(); return null; });
+  });
+  OPT.forEach(function (n) { P.img[n] = picture('assets/img/' + n + '.jpg', 'same-origin', 1).then(function (r) { P.src[n] = r[1]; return r[0]; }, function () { return null; }); });
   GEO.forEach(function (n) {
-    var tries = 0;
-    P.geo[n] = (function go() {
-      return fetch('assets/geo/' + n + '.json').then(function (r) { if (!r.ok) throw 0; return r.json(); })
-        .catch(function () { if (++tries < 3) return new Promise(function (r) { setTimeout(r, 600); }).then(go); P.failed.push(n); return null; });
-    })().then(function (j) { tick(); return j; });
+    P.geo[n] = get('assets/geo/' + n + '.json', lane(), 3).then(function (r) { return r.json(); })
+      .then(function (j) { tick(); return j; }, function () { P.failed.push(n); tick(); return null; });
   });
 })();
 </script>
@@ -63,15 +75,15 @@
   <div id="help"></div>
   <div id="loading"><div class="ld"><div class="lt">Loading <span id="pct">0%</span></div><div class="lb"><div id="bar"></div></div></div></div>
 </div>
-<script src="js/data.js?v=14"></script>
-<script src="js/core.js?v=14"></script>
-<script src="js/photo.js?v=14"></script>
-<script src="js/leaf.js?v=14"></script>
-<script src="js/globe.js?v=14"></script>
-<script src="js/map.js?v=14"></script>
-<script src="js/scenes_a.js?v=14"></script>
-<script src="js/scenes_b.js?v=14"></script>
-<script src="js/scenes_c.js?v=14"></script>
-<script src="js/main.js?v=14"></script>
+<script src="js/data.js?v=15"></script>
+<script src="js/core.js?v=15"></script>
+<script src="js/photo.js?v=15"></script>
+<script src="js/leaf.js?v=15"></script>
+<script src="js/globe.js?v=15"></script>
+<script src="js/map.js?v=15"></script>
+<script src="js/scenes_a.js?v=15"></script>
+<script src="js/scenes_b.js?v=15"></script>
+<script src="js/scenes_c.js?v=15"></script>
+<script src="js/main.js?v=15"></script>
 </body>
 </html>
