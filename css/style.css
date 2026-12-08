@@ -33,7 +33,6 @@ body.nocursor{cursor:none}
 #hud-flag{margin-left:14px;color:var(--heat)}
 #black{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .35s}
 #black.on{opacity:1}
-#loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:var(--bg);font-size:26px;letter-spacing:.2em;color:var(--dim);text-transform:uppercase}
 #menu,#help{position:absolute;inset:0;background:rgba(5,7,10,.93);display:none;padding:80px 110px;overflow:hidden}
 #menu.on,#help.on{display:block}
 #menu h2,#help h2{font-size:24px;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);font-weight:600;margin:0 0 34px}
@@ -67,9 +66,4 @@ body.nocursor{cursor:none}
 #ctl .pl{display:none;fill:#f3efe6;stroke:none}
 #ctl.still .pl{display:block}#ctl.still .pz{display:none}
 #ctl.still #ctl-pause{opacity:1}
-/* loading screen: everything is fetched first, with a bar that shows how far */
-#loading .ld{width:420px;text-align:center}
-#loading .lb{height:3px;margin-top:22px;background:rgba(243,239,230,.14);border-radius:2px;overflow:hidden}
-#bar{height:100%;width:0;background:#f3efe6;transition:width .25s}
-#pct{font-variant-numeric:tabular-nums;margin-left:10px}
 
