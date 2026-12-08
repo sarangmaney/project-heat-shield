@@ -31,7 +31,14 @@
       for (let i = 1; i < STOPS.length; i++) if (v <= STOPS[i][0]) { const a = STOPS[i - 1], b = STOPS[i], f = (v - a[0]) / (b[0] - a[0]); return a[1].map((x, k) => Math.round(x + (b[1][k] - x) * f)); }
       return STOPS[STOPS.length - 1][1]; };
     const rnd = HS.rnd(41);
-    M.hex = (g.mh_hex || []).map(h => {
+    // the file stores whole numbers: rainfall index x100, then each corner as a step from the one before (x1000)
+    let hx0 = 0, hy0 = 0;
+    const hexRows = (g.mh_hex || []).map(r => {
+      let x = hx0 += r[1], y = hy0 += r[2]; const o = [r[0] == null ? null : r[0] / 100, x / 1000, y / 1000];
+      for (let i = 3; i < 13; i += 2) { x += r[i]; y += r[i + 1]; o.push(x / 1000, y / 1000); }
+      return o;
+    });
+    M.hex = hexRows.map(h => {
       let cx = 0, cy = 0; for (let i = 1; i < 13; i += 2) { cx += h[i]; cy += h[i + 1]; } cx /= 6; cy /= 6;
       const q = h[0] == null ? null : Math.max(-2.5, Math.min(2.5, Math.round(h[0] * 4) / 4));     // colour in steps of 0.25
       return { v: h[0], q, col: 'rgb(' + ramp(q).join(',') + ')', pts: h.slice(1), cx, cy,

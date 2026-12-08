@@ -5,16 +5,17 @@
 <title>Project Heat Shield</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<link rel="stylesheet" href="css/style.css?v=15">
+<link rel="stylesheet" href="css/style.css?v=16">
 <script>
 // Start every download at once, before the rest of the page's code arrives. Nothing is shown until all of it is in.
 (function () {
   // largest first, so the two connections below carry about the same load
   var PICS = ['rows_real', 'leaf_real', 'jowar_unsprayed', 'field_sun', 'field_rows', 'chickpea_film', 'farmer_ai', 'rep_spray', 'film_macro', 'chart_s3', 'plot_4', 'plot_2', 'plot_1', 'chart_s2', 'chart_s1', 'plot_3', 'rep_mix', 'taran_logo'];
-  var DOM = ['chart_s1', 'chart_s2', 'chart_s3', 'taran_logo'], OPT = ['earth', 'drone', 'materials', 'dry_flower'];
+  var DOM = ['chart_s1', 'chart_s2', 'chart_s3', 'taran_logo'], OPT = [];   // optional drop-in pictures (earth, drone, materials, dry_flower): name one here once its .jpg is in assets/img
   var GEO = ['mh_talukas', 'mh_hex', 'mh_districts', 'world', 'mh_state'];
   var P = window.HSPRE = { img: {}, geo: {}, src: {}, dom: DOM, failed: [], done: 0, total: PICS.length + GEO.length };
   function tick() { P.done++; var b = document.getElementById('bar'), n = document.getElementById('pct'), f = Math.round(100 * P.done / P.total); if (b) b.style.width = f + '%'; if (n) n.textContent = f + '%'; }
+  var Q = '?v=16';   // changes with every published version, so a browser never mixes old files with new code
   function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
   // A browser keeps one connection to a site. Requests sent without credentials travel on a second one,
   // so alternating the two roughly doubles the speed on a slow line.
@@ -37,13 +38,13 @@
   PICS.forEach(function (n) {
     var mode = lane();
     P.img[n] = avif.then(function (ok) {
-      var web = function () { return picture('assets/img/' + n + '.webp', mode, 3); };
-      return ok ? picture('assets/img/' + n + '.avif', mode, 2).catch(web) : web();
+      var web = function () { return picture('assets/img/' + n + '.webp' + Q, mode, 3); };
+      return ok ? picture('assets/img/' + n + '.avif' + Q, mode, 2).catch(web) : web();
     }).then(function (r) { P.src[n] = r[1]; tick(); return r[0]; }, function () { P.failed.push(n); tick(); return null; });
   });
-  OPT.forEach(function (n) { P.img[n] = picture('assets/img/' + n + '.jpg', 'same-origin', 1).then(function (r) { P.src[n] = r[1]; return r[0]; }, function () { return null; }); });
+  OPT.forEach(function (n) { P.img[n] = picture('assets/img/' + n + '.jpg' + Q, 'same-origin', 1).then(function (r) { P.src[n] = r[1]; return r[0]; }, function () { return null; }); });
   GEO.forEach(function (n) {
-    P.geo[n] = get('assets/geo/' + n + '.json', lane(), 3).then(function (r) { return r.json(); })
+    P.geo[n] = get('assets/geo/' + n + '.json' + Q, lane(), 3).then(function (r) { return r.json(); })
       .then(function (j) { tick(); return j; }, function () { P.failed.push(n); tick(); return null; });
   });
 })();
@@ -75,15 +76,15 @@
   <div id="help"></div>
   <div id="loading"><div class="ld"><div class="lt">Loading <span id="pct">0%</span></div><div class="lb"><div id="bar"></div></div></div></div>
 </div>
-<script src="js/data.js?v=15"></script>
-<script src="js/core.js?v=15"></script>
-<script src="js/photo.js?v=15"></script>
-<script src="js/leaf.js?v=15"></script>
-<script src="js/globe.js?v=15"></script>
-<script src="js/map.js?v=15"></script>
-<script src="js/scenes_a.js?v=15"></script>
-<script src="js/scenes_b.js?v=15"></script>
-<script src="js/scenes_c.js?v=15"></script>
-<script src="js/main.js?v=15"></script>
+<script src="js/data.js?v=16"></script>
+<script src="js/core.js?v=16"></script>
+<script src="js/photo.js?v=16"></script>
+<script src="js/leaf.js?v=16"></script>
+<script src="js/globe.js?v=16"></script>
+<script src="js/map.js?v=16"></script>
+<script src="js/scenes_a.js?v=16"></script>
+<script src="js/scenes_b.js?v=16"></script>
+<script src="js/scenes_c.js?v=16"></script>
+<script src="js/main.js?v=16"></script>
 </body>
 </html>
