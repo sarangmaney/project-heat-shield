@@ -131,30 +131,38 @@
   }));
 
   // ---- boot ---------------------------------------------------------------
-  // Every photograph is used once in the deck.
-  const IMGS = ['field_sun', 'farmer_ai', 'leaf_real', 'rows_real', 'jowar_unsprayed', 'field_rows', 'film_macro', 'chickpea_film', 'plot_1', 'plot_2', 'plot_3', 'plot_4',
-    'rep_spray', 'rep_mix'];
-  const OPTIONAL = ['earth', 'drone', 'materials', 'dry_flower'];
+  // Every photograph is used once in the deck. The downloads were started by the small script at the top of index.html.
+  const PRE = window.HSPRE;
+  const BOOT = HS.boot = [], mark = n => BOOT.push([n, Math.round(performance.now())]);
   HS.fit();
   Promise.all([
-    ...IMGS.map(n => HS.loadImage(n, 'assets/img/' + n + '.jpg')),
-    ...OPTIONAL.map(n => HS.loadImage(n, 'assets/img/' + n + '.jpg')),
-    ...['world', 'mh_state', 'mh_districts', 'mh_talukas', 'mh_hex'].map(n => HS.loadJSON(n, 'assets/geo/' + n + '.json'))
+    ...Object.keys(PRE.img).map(n => PRE.img[n].then(im => { if (im) HS.img[n] = im; })),
+    ...Object.keys(PRE.geo).map(n => PRE.geo[n].then(j => { if (j) HS.geo[n] = j; }))
   ]).then(() => {
+    // a file is missing: do not start with holes in the deck
+    if (PRE.failed.length) {
+      $('#loading').innerHTML = '<div style="max-width:1100px;text-align:center;text-transform:none;letter-spacing:0;line-height:1.4"><div style="font-size:44px;font-weight:600;color:#f3efe6">' + PRE.failed.length + ' file' + (PRE.failed.length > 1 ? 's' : '') + ' did not arrive</div><div style="font-size:30px;margin-top:22px">Check the internet connection. Trying again in a few seconds.</div></div>';
+      setTimeout(() => location.reload(), 6000);
+      return;
+    }
     // no graphics in this browser: say so plainly instead of a blank screen
     if (!document.createElement('canvas').getContext('webgl')) {
       $('#loading').innerHTML = '<div style="max-width:1100px;text-align:center;text-transform:none;letter-spacing:0;line-height:1.4"><div style="font-size:44px;font-weight:600;color:#f3efe6">This window cannot draw the presentation</div><div style="font-size:30px;margin-top:22px">Its graphics are switched off. Open the same link in Chrome or Safari, or restart this app.</div></div>';
       return;
     }
-    HS.photo.init(); HS.globe.init(); HS.map.init(); HS.leaf.init();
-    Object.keys(HS.img).forEach(n => { if (n !== 'earth') HS.photo.addTexture(n, HS.img[n]); });
-    HS.scenes.forEach(sc => { sc.dom = HS.sceneDom(sc.id); if (sc.build) sc.build(sc.dom); });
+    mark('files'); HS.photo.init(); mark('photo'); HS.globe.init(); mark('globe'); HS.map.init(); mark('map'); HS.leaf.init(); mark('leaf');
+    Object.keys(HS.img).forEach(n => { if (n !== 'earth' && !PRE.dom.includes(n)) HS.photo.addTexture(n, HS.img[n]); }); mark('textures');
+    HS.scenes.forEach(sc => { sc.dom = HS.sceneDom(sc.id); if (sc.build) sc.build(sc.dom); }); mark('scenes');
     HS.fit();
     let si = 0, ki = 0;
     const m = /^#(\d+)\.(\d+)$/.exec(location.hash);
     if (m) { const i = HS.scenes.findIndex(s => String(s.id) === m[1]); if (i >= 0) { si = i; ki = Math.min(HS.scenes[i].steps.length - 1, Math.max(0, +m[2] - 1)); } }
-    HS.jump(si, ki);
-    $('#loading').style.display = 'none';
-    requestAnimationFrame(HS.frame);
+    HS.jump(si, ki); mark('jump');
+    // every picture on every card is decoded, and one full frame is drawn, before the curtain lifts
+    const pics = [...document.images].map(im => (im.complete ? Promise.resolve() : new Promise(r => { im.onload = im.onerror = r; })).then(() => Promise.race([im.decode ? im.decode().catch(() => { }) : 0, new Promise(r => setTimeout(r, 3000))])));
+    Promise.all(pics).then(() => {
+      HS.render(); mark('ready');
+      requestAnimationFrame(() => { $('#loading').style.display = 'none'; requestAnimationFrame(HS.frame); });
+    });
   });
 })();

@@ -296,9 +296,9 @@
   HS.scenes.push({
     id: 3, q: Q2, title: 'The spray',
     build(d) {
-      this.mix = HS.el(d, 'p card', '<img src="assets/img/' + (HS.img.materials ? 'materials' : 'rep_mix') + '.jpg"><div class="cap">Weighing and mixing the suspension<small>Phase 0 field record</small></div>', 'left:150px;top:210px;width:470px;height:568px');
+      this.mix = HS.el(d, 'p card', '<img src="assets/img/' + (HS.img.materials ? 'materials.jpg' : 'rep_mix.webp') + '"><div class="cap">Weighing and mixing the suspension<small>Phase 0 field record</small></div>', 'left:150px;top:210px;width:470px;height:568px');
       this.rec = HS.el(d, 'p list', ['<b>300 g</b> मुलतानी माती', '<b>200 g</b> calcium carbonate', '<b>5 mL</b> sticker', '<b>10 L</b> water'].map(s => '<div class="it">' + s + '</div>').join('') + '<div class="it"><small>A 5% spray. Clay to calcium carbonate, 60 : 40.</small></div>', 'left:720px;top:236px;width:760px;font-size:54px');
-      this.spray = HS.el(d, 'p card', '<img class="kb" src="assets/img/rep_spray.jpg"><div class="cap">Knapsack spraying on the sprayed part of the plot<small>Phase 0 field record, Latur</small></div>', 'left:1090px;top:140px;width:640px;height:778px');
+      this.spray = HS.el(d, 'p card', '<img class="kb" src="assets/img/rep_spray.webp"><div class="cap">Knapsack spraying on the sprayed part of the plot<small>Phase 0 field record, Latur</small></div>', 'left:1090px;top:140px;width:640px;height:778px');
       const st = document.createElement('style'); st.textContent = '.kb{animation:kb 14s ease-in-out infinite alternate}@keyframes kb{from{transform:scale(1)}to{transform:scale(1.07) translate(-1.5%,-1%)}}'; document.head.appendChild(st);
     },
     local() { return { rays: 0, refl: 1, mist: 0, vap: 0 }; },

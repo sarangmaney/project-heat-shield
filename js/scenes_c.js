@@ -137,7 +137,7 @@
       S.v = document.createElement('video'); S.v.src = HSD.video; S.v.preload = 'auto'; S.v.playsInline = true; S.v.muted = false;
       S.v.style.cssText = 'position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:contain;background:#000';
       S.wrap.appendChild(S.v);
-      S.ph = HS.el(S.wrap, '', '<img src="assets/img/taran_logo.png" style="width:190px;display:block;margin:0 auto 34px"><div style="font-size:54px;font-weight:600">TĀRAṆ</div><div style="font-size:30px;color:rgba(243,239,230,.62);margin-top:14px">The screen recording plays here.</div><div style="font-size:22px;color:rgba(243,239,230,.4);margin-top:26px">Put the file at assets/video/taran.mp4</div>', 'position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:#07090c');
+      S.ph = HS.el(S.wrap, '', '<img src="assets/img/taran_logo.webp" style="width:190px;display:block;margin:0 auto 34px"><div style="font-size:54px;font-weight:600">TĀRAṆ</div><div style="font-size:30px;color:rgba(243,239,230,.62);margin-top:14px">The screen recording plays here.</div><div style="font-size:22px;color:rgba(243,239,230,.4);margin-top:26px">Put the file at assets/video/taran.mp4</div>', 'position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:#07090c');
       S.v.addEventListener('loadeddata', () => { S.ph.style.display = 'none'; });
       S.v.addEventListener('error', () => { S.ph.style.display = 'flex'; });
     },

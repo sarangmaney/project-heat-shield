@@ -5,7 +5,37 @@
 <title>Project Heat Shield</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<link rel="stylesheet" href="css/style.css?v=12">
+<link rel="stylesheet" href="css/style.css?v=14">
+<script>
+// Start every download at once, before the rest of the page's code arrives. Nothing is shown until all of it is in.
+(function () {
+  var TEX = ['field_sun', 'farmer_ai', 'leaf_real', 'rows_real', 'jowar_unsprayed', 'field_rows', 'film_macro', 'chickpea_film', 'plot_1', 'plot_2', 'plot_3', 'plot_4', 'rep_spray', 'rep_mix'];
+  var DOM = ['chart_s1', 'chart_s2', 'chart_s3', 'taran_logo'], OPT = ['earth', 'drone', 'materials', 'dry_flower'];
+  var GEO = ['world', 'mh_state', 'mh_districts', 'mh_talukas', 'mh_hex'];
+  var P = window.HSPRE = { img: {}, geo: {}, dom: DOM, failed: [], done: 0, total: TEX.length + DOM.length + GEO.length };
+  function tick() { P.done++; var b = document.getElementById('bar'), n = document.getElementById('pct'), f = Math.round(100 * P.done / P.total); if (b) b.style.width = f + '%'; if (n) n.textContent = f + '%'; }
+  function image(n, ext, needed) {
+    P.img[n] = new Promise(function (res) {
+      var tries = 0;
+      (function go() {
+        var im = new Image();
+        im.onload = function () { var once = false, ok = function () { if (once) return; once = true; if (needed) tick(); res(im); }; (im.decode ? im.decode() : Promise.resolve()).catch(function () { }).then(ok); setTimeout(ok, 3000); };
+        im.onerror = function () { if (needed && ++tries < 3) return setTimeout(go, 600); if (needed) { P.failed.push(n); tick(); } res(null); };
+        im.src = 'assets/img/' + n + ext + (tries ? '?retry=' + tries : '');
+      })();
+    });
+  }
+  TEX.concat(DOM).forEach(function (n) { image(n, '.webp', true); });
+  OPT.forEach(function (n) { image(n, '.jpg', false); });
+  GEO.forEach(function (n) {
+    var tries = 0;
+    P.geo[n] = (function go() {
+      return fetch('assets/geo/' + n + '.json').then(function (r) { if (!r.ok) throw 0; return r.json(); })
+        .catch(function () { if (++tries < 3) return new Promise(function (r) { setTimeout(r, 600); }).then(go); P.failed.push(n); return null; });
+    })().then(function (j) { tick(); return j; });
+  });
+})();
+</script>
 </head>
 <body>
 <div id="stage">
@@ -31,17 +61,17 @@
   <div id="black"></div>
   <div id="menu"></div>
   <div id="help"></div>
-  <div id="loading">Loading…</div>
+  <div id="loading"><div class="ld"><div class="lt">Loading <span id="pct">0%</span></div><div class="lb"><div id="bar"></div></div></div></div>
 </div>
-<script src="js/data.js?v=12"></script>
-<script src="js/core.js?v=12"></script>
-<script src="js/photo.js?v=12"></script>
-<script src="js/leaf.js?v=12"></script>
-<script src="js/globe.js?v=12"></script>
-<script src="js/map.js?v=12"></script>
-<script src="js/scenes_a.js?v=12"></script>
-<script src="js/scenes_b.js?v=12"></script>
-<script src="js/scenes_c.js?v=12"></script>
-<script src="js/main.js?v=12"></script>
+<script src="js/data.js?v=14"></script>
+<script src="js/core.js?v=14"></script>
+<script src="js/photo.js?v=14"></script>
+<script src="js/leaf.js?v=14"></script>
+<script src="js/globe.js?v=14"></script>
+<script src="js/map.js?v=14"></script>
+<script src="js/scenes_a.js?v=14"></script>
+<script src="js/scenes_b.js?v=14"></script>
+<script src="js/scenes_c.js?v=14"></script>
+<script src="js/main.js?v=14"></script>
 </body>
 </html>

@@ -21,9 +21,9 @@
     build(d) {
       const S = this;
       S.plots = HS.el(d, 'plots');
-      S.cards = HSD.plots.map((p, i) => HS.el(S.plots, 'p card pc pc' + i, '<img src="assets/img/' + p.img + '.jpg"><div class="cap">' + p.id + ' · ' + p.place + ' · ' + p.crop + '<small>' + p.lat.toFixed(7) + ' N, ' + p.lon.toFixed(7) + ' E</small></div>'));
-      S.rc = ['chart_s1', 'chart_s2', 'chart_s3'].map((n, i) => HS.el(d, 'p card rc', '<img src="assets/img/' + n + '.png" style="object-fit:contain;background:#fff">', 'left:' + (790 + (i % 2) * 520) + 'px;top:' + (150 + Math.floor(i / 2) * 310) + 'px;width:500px;height:290px'));
-      S.chick = HS.el(d, 'p card', '<img src="assets/img/chickpea_film.jpg"><div class="cap">C-1 · Shivani Bk. · हरभरा with the film<small>Phase 0 field record</small></div>', 'left:150px;top:130px;width:470px;height:600px');
+      S.cards = HSD.plots.map((p, i) => HS.el(S.plots, 'p card pc pc' + i, '<img src="assets/img/' + p.img + '.webp"><div class="cap">' + p.id + ' · ' + p.place + ' · ' + p.crop + '<small>' + p.lat.toFixed(7) + ' N, ' + p.lon.toFixed(7) + ' E</small></div>'));
+      S.rc = ['chart_s1', 'chart_s2', 'chart_s3'].map((n, i) => HS.el(d, 'p card rc', '<img src="assets/img/' + n + '.webp" style="object-fit:contain;background:#fff">', 'left:' + (790 + (i % 2) * 520) + 'px;top:' + (150 + Math.floor(i / 2) * 310) + 'px;width:500px;height:290px'));
+      S.chick = HS.el(d, 'p card', '<img src="assets/img/chickpea_film.webp"><div class="cap">C-1 · Shivani Bk. · हरभरा with the film<small>Phase 0 field record</small></div>', 'left:150px;top:130px;width:470px;height:600px');
       S.lim = HS.el(d, 'p list', '<div class="lbl" style="margin-bottom:22px">What this test does not show yet</div>' +
         ['<b>Three plots, a few days.</b><small>A short first look, on farmers’ plots in one district.</small>', '<b>November, not March.</b><small>The heat of the late season has not been tested.</small>',
           '<b>No water-only spray beside it.</b><small>Water alone also cools a leaf for a while.</small>', '<b>Yield was not measured.</b><small>A cooler leaf is a signal. It is not yet more grain.</small>'].map(s => '<div class="it on keep">' + s + '</div>').join(''), 'left:360px;top:150px;width:1200px;font-size:44px');
