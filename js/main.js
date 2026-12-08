@@ -135,11 +135,17 @@
   const IMGS = ['field_sun', 'farmer_ai', 'leaf_real', 'rows_real', 'jowar_unsprayed', 'field_rows', 'film_macro', 'chickpea_film', 'plot_1', 'plot_2', 'plot_3', 'plot_4',
     'rep_spray', 'rep_mix'];
   const OPTIONAL = ['earth', 'drone', 'materials', 'dry_flower'];
+  HS.fit();
   Promise.all([
     ...IMGS.map(n => HS.loadImage(n, 'assets/img/' + n + '.jpg')),
     ...OPTIONAL.map(n => HS.loadImage(n, 'assets/img/' + n + '.jpg')),
     ...['world', 'mh_state', 'mh_districts', 'mh_talukas', 'mh_hex'].map(n => HS.loadJSON(n, 'assets/geo/' + n + '.json'))
   ]).then(() => {
+    // no graphics in this browser: say so plainly instead of a blank screen
+    if (!document.createElement('canvas').getContext('webgl')) {
+      $('#loading').innerHTML = '<div style="max-width:1100px;text-align:center;text-transform:none;letter-spacing:0;line-height:1.4"><div style="font-size:44px;font-weight:600;color:#f3efe6">This window cannot draw the presentation</div><div style="font-size:30px;margin-top:22px">Its graphics are switched off. Open the same link in Chrome or Safari, or restart this app.</div></div>';
+      return;
+    }
     HS.photo.init(); HS.globe.init(); HS.map.init(); HS.leaf.init();
     Object.keys(HS.img).forEach(n => { if (n !== 'earth') HS.photo.addTexture(n, HS.img[n]); });
     HS.scenes.forEach(sc => { sc.dom = HS.sceneDom(sc.id); if (sc.build) sc.build(sc.dom); });
