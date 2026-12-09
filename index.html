@@ -24,7 +24,7 @@ html,body{margin:0;height:100%;background:#07090c;overflow:hidden}
   var CODE = ['data', 'core', 'photo', 'leaf', 'globe', 'map', 'scenes_a', 'scenes_b', 'scenes_c', 'main'];
   var P = window.HSPRE = { img: {}, geo: {}, src: {}, dom: DOM, failed: [], done: 0, total: PICS.length + GEO.length + CODE.length + 1 };
   function tick() { P.done++; var b = document.getElementById('bar'), n = document.getElementById('pct'), f = Math.round(100 * P.done / P.total); if (b) b.style.width = f + '%'; if (n) n.textContent = f + '%'; }
-  var Q = '?v=17';   // changes with every published version, so a browser never mixes old files with new code
+  var Q = '?v=18';   // changes with every published version, so a browser never mixes old files with new code
   function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
   // A browser keeps one connection to a site. Requests sent without credentials travel on a second one,
   // so alternating the two roughly doubles the speed on a slow line.
