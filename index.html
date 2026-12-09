@@ -18,13 +18,13 @@ html,body{margin:0;height:100%;background:#07090c;overflow:hidden}
 // Start every download at once, before the rest of the page's code arrives. Nothing is shown until all of it is in.
 (function () {
   // largest first, so the two connections below carry about the same load
-  var PICS = ['rows_real', 'leaf_real', 'jowar_unsprayed', 'field_sun', 'field_rows', 'chickpea_film', 'farmer_ai', 'rep_spray', 'film_macro', 'chart_s3', 'plot_4', 'plot_2', 'plot_1', 'chart_s2', 'chart_s1', 'plot_3', 'rep_mix', 'taran_logo'];
-  var DOM = ['chart_s1', 'chart_s2', 'chart_s3', 'taran_logo'], OPT = [];   // optional drop-in pictures (earth, drone, materials, dry_flower): name one here once its .jpg is in assets/img
+  var PICS = ['rows_real', 'leaf_real', 'jowar_unsprayed', 'field_sun', 'field_rows', 'chickpea_film', 'farmer_ai', 'rep_spray', 'film_macro', 'chart_s3', 'plot_4', 'plot_2', 'plot_1', 'drone_field', 'chart_s2', 'chart_s1', 'plot_3', 'rep_mix', 'taran_logo'];
+  var DOM = ['chart_s1', 'chart_s2', 'chart_s3', 'taran_logo', 'drone_field'], OPT = [];   // optional drop-in pictures (earth, drone, materials, dry_flower): name one here once its .jpg is in assets/img
   var GEO = ['mh_talukas', 'mh_hex', 'mh_districts', 'world', 'mh_state'];
   var CODE = ['data', 'core', 'photo', 'leaf', 'globe', 'map', 'scenes_a', 'scenes_b', 'scenes_c', 'main'];
   var P = window.HSPRE = { img: {}, geo: {}, src: {}, dom: DOM, failed: [], done: 0, total: PICS.length + GEO.length + CODE.length + 1 };
   function tick() { P.done++; var b = document.getElementById('bar'), n = document.getElementById('pct'), f = Math.round(100 * P.done / P.total); if (b) b.style.width = f + '%'; if (n) n.textContent = f + '%'; }
-  var Q = '?v=18';   // changes with every published version, so a browser never mixes old files with new code
+  var Q = '?v=19';   // changes with every published version, so a browser never mixes old files with new code
   function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
   // A browser keeps one connection to a site. Requests sent without credentials travel on a second one,
   // so alternating the two roughly doubles the speed on a slow line.

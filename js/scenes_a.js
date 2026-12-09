@@ -298,8 +298,10 @@
     build(d) {
       this.mix = HS.el(d, 'p card', '<img src="' + HS.src(HS.img.materials ? 'materials' : 'rep_mix') + '"><div class="cap">Weighing and mixing the suspension<small>Phase 0 field record</small></div>', 'left:150px;top:210px;width:470px;height:568px');
       this.rec = HS.el(d, 'p list', ['<b>300 g</b> मुलतानी माती', '<b>200 g</b> calcium carbonate', '<b>5 mL</b> sticker', '<b>10 L</b> water'].map(s => '<div class="it">' + s + '</div>').join('') + '<div class="it"><small>A 5% spray. Clay to calcium carbonate, 60 : 40.</small></div>', 'left:720px;top:236px;width:760px;font-size:54px');
-      this.spray = HS.el(d, 'p card', '<img class="kb" src="' + HS.src('rep_spray') + '"><div class="cap">Knapsack spraying on the sprayed part of the plot<small>Phase 0 field record, Latur</small></div>', 'left:1090px;top:140px;width:640px;height:778px');
-      const st = document.createElement('style'); st.textContent = '.kb{animation:kb 14s ease-in-out infinite alternate}@keyframes kb{from{transform:scale(1)}to{transform:scale(1.07) translate(-1.5%,-1%)}}'; document.head.appendChild(st);
+      // two ways to apply it: the pump used in the trial, and a drone (still to be finalised)
+      this.spray = HS.el(d, 'p', '<div class="card ap" style="left:0;width:494px"><img class="kb" src="' + HS.src('rep_spray') + '"><div class="cap"><span class="pill" style="color:#a9d977">Used in the trial</span><div class="apt">Pump</div><small>Knapsack spraying on the trial plot, Latur</small></div></div>' +
+        '<div class="card ap" style="left:554px;width:846px"><img class="kb" src="' + HS.src('drone_field') + '"><div class="cap"><span class="pill" style="color:#c9a7e8">In development</span><div class="apt">Drone</div><small>Needs less water. A few tests will finalise the exact combination.</small></div></div>', 'left:260px;top:120px;width:1400px;height:600px');
+      const st = document.createElement('style'); st.textContent = '.ap{position:absolute;top:0;height:600px}.ap .cap{padding:90px 26px 20px}.ap .apt{font-size:44px;font-weight:600;margin-top:12px;line-height:1.15}.ap .cap small{font-size:23px;margin-top:6px;color:rgba(243,239,230,.86)}.kb{animation:kb 14s ease-in-out infinite alternate}@keyframes kb{from{transform:scale(1)}to{transform:scale(1.07) translate(-1.5%,-1%)}}'; document.head.appendChild(st);
     },
     local() { return { rays: 0, refl: 1, mist: 0, vap: 0 }; },
     steps: [
@@ -325,7 +327,7 @@
           S.rec.querySelectorAll('.it').forEach((n, i) => HS.on(n, 1, .9 + i * .28));
         } },
       { // 3.5 the pump
-        info: { big: [['The farmer’s own pump', 'Knapsack spraying on the trial plot, Latur', 'txt']], tag: 'Photograph', src: 'Photograph: Phase 0 field record, Latur, November 2026' },
+        info: { big: [['Sprayed by pump or by drone', 'The pump is what the trial used. The drone needs a few tests first.', 'txt']], tag: 'Photograph', src: 'Pump: Phase 0 field record, Latur, November 2026 · Drone: a representative photograph, not from the trial' },
         run(L, S) { HS.on(S.mix, 0); HS.on(S.rec, 0); S.rec.querySelectorAll('.it').forEach(n => HS.on(n, 0)); HS.on(S.spray, 1, .5); tw(Lf.s, { dim: .55 }, 1.0, 'io2'); } },
       { // 3.6 the spray lands
         info: { big: [['The spray lands', 'Fine droplets of water carrying the clay', 'txt']], tag: 'Illustration', src: 'Drawing. Not to scale.' },

@@ -70,7 +70,7 @@
       S.zr = [...S.zones.querySelectorAll('.zr')]; S.zl = S.zones.querySelector('.lbl');
       S.how = HS.el(d, 'p', '<div class="card hw nodr"><div class="cap" style="background:none;position:absolute;top:50%;bottom:auto;transform:translateY(-50%);padding:0 34px"><span class="pill" style="color:#a9d977">Today</span><div style="margin-top:16px;font-size:40px;line-height:1.2">Knapsack spraying</div><small style="font-size:22px;margin-top:12px">The farmer’s own pump, as used on the Phase 0 plots.</small></div></div>' +
         (HS.img.drone ? '<div class="card hw" style="left:520px"><img src="' + HS.src('drone') + '"><div class="cap"><span class="pill" style="color:#c9a7e8">In development</span><div style="margin-top:10px">Drone spraying</div></div></div>'
-          : '<div class="card hw nodr" style="left:520px"><div class="cap" style="background:none;position:absolute;top:50%;bottom:auto;transform:translateY(-50%);padding:0 34px"><span class="pill" style="color:#c9a7e8">In development</span><div style="margin-top:16px;font-size:40px;line-height:1.2">Drone spraying</div><small style="font-size:22px;margin-top:12px">Formulation and method under development. Tested with three nozzle types in the statewide phase.</small></div></div>'), 'left:440px;top:250px;width:1040px;height:540px');
+          : '<div class="card hw nodr" style="left:520px"><div class="cap" style="background:none;position:absolute;top:50%;bottom:auto;transform:translateY(-50%);padding:0 34px"><span class="pill" style="color:#c9a7e8">In development</span><div style="margin-top:16px;font-size:40px;line-height:1.2">Drone spraying</div><small style="font-size:22px;margin-top:12px">Needs less water. A few tests will finalise the exact combination. Three nozzle types are tested in the statewide phase.</small></div></div>'), 'left:440px;top:250px;width:1040px;height:540px');
       const st = document.createElement('style');
       st.textContent = '.g2{display:flex;gap:60px}.gl{font-size:34px;margin-bottom:12px}.gg{display:grid;grid-template-columns:repeat(6,52px);gap:8px}.gg i{height:52px;border:1.5px solid rgba(243,239,230,.55);background:rgba(143,191,90,.16);animation:pl 5s ease-in-out infinite}' +
         Array.from({ length: 24 }, (_, i) => '.gg i:nth-child(' + (i + 1) + '){animation-delay:' + (i * .2) + 's}').join('') + '@keyframes pl{0%,100%{background:rgba(143,191,90,.14)}12%{background:rgba(169,217,119,.75)}30%{background:rgba(143,191,90,.14)}}' +
@@ -96,7 +96,7 @@
           after(1.2, () => { S.zl.style.opacity = 1; }); S.zr.forEach((z, i) => HS.on(z, 1, 1.4 + i * .28)); } },
       { info: { big: [['June 2028', 'The statewide report: every zone, economics and the legal route', 'txt']], src: 'Phase 0 report: Gates C and D' },
         run(L, S) { tw(L, { seg: 5 }, 1, 'io2'); } },
-      { info: { big: [['How it is applied', 'By knapsack today. A drone method is in development.', 'txt']], src: 'Phase 0 field record · the drone study is part of the statewide phase' },
+      { info: { big: [['How it is applied', 'By knapsack today. A drone method is in development.', 'txt']], tag: 'Proposed', src: 'Phase 0 field record · the drone study is part of the statewide phase' },
         run(L, S) { S.zr.forEach(z => HS.on(z, 0)); S.zl.style.opacity = 0; tw(M.s, { dim: .7 }, 1); HS.on(S.how, 1, .5); } }
     ],
     draw(c, L, t) {
