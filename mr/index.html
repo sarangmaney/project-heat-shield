@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>प्रोजेक्ट हीट शील्ड</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#07090c;overflow:hidden;color:#e9ecef;font:500 15px/1.4 system-ui,-apple-system,"Segoe UI","Noto Sans Devanagari",sans-serif;-webkit-tap-highlight-color:transparent}
+#stage{position:fixed;left:50%;top:50%;width:1920px;height:1080px;transform-origin:0 0;background:#07090c;overflow:hidden;cursor:pointer;user-select:none;-webkit-user-select:none}
+.slide{position:absolute;inset:0;visibility:hidden;opacity:0}
+.slide.on{visibility:visible;opacity:1;z-index:2;transition:opacity .32s ease}
+.slide.prev{visibility:visible;opacity:1;z-index:1}
+.slide img,.slide video{position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:contain;display:block}
+.slide img.step{opacity:0;transition:opacity .7s ease}
+.slide img.step.in{opacity:1}
+.slide video{opacity:0;transition:opacity .4s ease;background:#07090c}
+.slide.playing video{opacity:1}
+.playbtn{position:absolute;left:50%;top:50%;width:132px;height:132px;margin:-66px 0 0 -66px;border-radius:50%;border:2px solid rgba(255,255,255,.85);background:rgba(7,9,12,.55);transition:opacity .3s}
+.playbtn::after{content:"";position:absolute;left:52px;top:38px;border-style:solid;border-width:28px 0 28px 44px;border-color:transparent transparent transparent #fff}
+.slide.playing .playbtn{opacity:0}
+#ui{position:fixed;right:18px;bottom:16px;z-index:10;display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:999px;background:rgba(7,9,12,.72);border:1px solid rgba(255,255,255,.16);transition:opacity .35s}
+#ui button{appearance:none;border:0;background:transparent;color:#e9ecef;width:36px;height:36px;border-radius:50%;font:600 18px/1 system-ui,sans-serif;cursor:pointer;display:grid;place-items:center}
+#ui button:hover{background:rgba(255,255,255,.14)}
+#ui button:focus-visible{outline:2px solid #ffb648;outline-offset:1px}
+#n{min-width:64px;text-align:center;font-variant-numeric:tabular-nums;font-size:14px;color:#cfd6dc}
+body.idle #ui{opacity:0;pointer-events:none}
+body.idle #stage{cursor:none}
+#load{position:fixed;inset:0;z-index:20;background:#07090c;display:grid;place-items:center;transition:opacity .5s}
+#load.done{opacity:0;pointer-events:none}
+#load div{width:min(420px,78vw);text-align:center}
+#load h1{font:700 26px/1.2 system-ui,-apple-system,"Noto Sans Devanagari",sans-serif;margin:0 0 22px;letter-spacing:.01em}
+#bar{height:4px;border-radius:2px;background:rgba(255,255,255,.14);overflow:hidden}
+#bar i{display:block;height:100%;width:0;background:#ffb648;transition:width .25s}
+#msg{margin:14px 0 0;font-size:14px;color:#aab4bd;min-height:1.4em}
+#again{display:none;margin-top:16px;appearance:none;border:1px solid rgba(255,255,255,.4);background:transparent;color:#fff;font:600 15px/1 inherit;padding:11px 18px;border-radius:999px;cursor:pointer}
+@media (prefers-reduced-motion:reduce){.slide.on,.slide img.step,.slide video{transition:none}}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div id="ui"><button id="b" type="button">&#8249;</button><span id="n"></span><button id="f" type="button">&#8250;</button><button id="fs" type="button">&#x26F6;</button></div>
+<div id="load"><div><h1>प्रोजेक्ट हीट शील्ड</h1><div id="bar"><i></i></div><p id="msg"></p><button id="again" type="button"></button></div></div>
+<script>
+(() => {
+const T = {"load": "लोड होत आहे", "of": "पैकी", "fail": "काही स्लाइड्स लोड झाल्या नाहीत. इंटरनेट तपासा आणि पुन्हा प्रयत्न करा.", "retry": "पुन्हा प्रयत्न करा", "back": "मागे", "next": "पुढे", "full": "पूर्ण स्क्रीन", "play": "अॅनिमेशन चालवा"}, SL = [{"p": [["slides/01.jpg", "पायरी 1.1. +2.5 °C: मध्य प्रशांत महासागराचा पृष्ठभाग, सरासरीपेक्षा अधिक उष्ण"]]}, {"p": [["slides/02.jpg", "पायरी 1.2. महाराष्ट्राचा मान्सून पाऊस −19%, मराठवाडा −40%; तारणच्या राज्याच्या पर्जन्य निर्देशांक नकाशावर"]]}, {"p": [["slides/03.jpg", "पायरी 1.3. 358 पैकी 310 तालुके दुष्काळग्रस्त जाहीर, 23 नोव्हेंबरपर्यंत रब्बी क्षेत्राच्या 27% पेरणी; तारणच्या मराठवाड्याच्या पर्जन्य निर्देशांक नकाशावर"]]}, {"p": [["slides/04.jpg", "पायरी 2.1. सूर्यप्रकाश आत, पाणी बाहेर: उघडे पान हवेच्या तापमानाजवळ राहते"]]}, {"p": [["slides/05.jpg", "पायरी 2.2. माती वरून कोरडी होत जाते: मुळांपर्यंत कमी पाणी पोहोचते"]]}, {"p": [["slides/06.jpg", "पायरी 2.3. पर्णरंध्रे बंद होतात: झाड पाणी वाचवते, पण त्याचा गारवा हरवतो"]]}, {"p": [["slides/07.jpg", "पायरी 2.4. पान तापते: गारवा थांबला की सूर्यप्रकाशाची उष्णता होते"]]}, {"p": [["slides/08.jpg", "पायरी 2.5. 39%: 35 °C आणि त्यावर हरभऱ्यात नोंदलेली उत्पादन घट"]]}, {"p": [["slides/09.jpg", "पायरी 2.6. मदत नुकसानीनंतर पोहोचते: 13.90 लाख हेक्टर रब्बी ज्वारी आणि 29.06 लाख हेक्टर हरभरा"]]}, {"p": [["slides/10.jpg", "पायरी 3.1. जगाचे उत्तर: केओलिन. पिकांवरील केओलिन थराचे प्रकाशित क्षेत्र अभ्यास असलेल्या देशांवर खुणा असलेला जगाचा नकाशा: अमेरिका, चिली, ब्राझील, दक्षिण आफ्रिका, इटली, इजिप्त, इराण, ऑस्ट्रेलिया आणि न्यूझीलंड"], ["slides/11.jpg", "डावीकडे कच्च्या केओलिनचे, चिनी मातीचे छायाचित्र. उजवीकडे इथली अडचण: महाग, आणि इथे मिळणे कठीण. म्हणून इथलीच माती: मुलतानी माती"]]}, {"p": [["slides/12.jpg", "पायरी 3.4. फवारणी: 300 ग्रॅम मुलतानी माती, 200 ग्रॅम कॅल्शियम कार्बोनेट, 5 मिली स्टिकर, 10 लिटर पाणी; शेजारी द्रावण तोलताना आणि मिसळतानाचे छायाचित्र. पहिल्या फवारण्यांनी कमी गारवा दिला; थर अधिक उजळ करण्यासाठी कॅल्शियम कार्बोनेट घातले"]]}, {"p": [["slides/13.jpg", "पायरी 3.5. पंपाने किंवा ड्रोनने फवारणी: चाचणीत पंप वापरला. ड्रोनसाठी आधी काही चाचण्या हव्यात."]]}, {"p": [["slides/14.jpg", "पायरी 3.6. फवारा पानावर पडतो. पाणी वाळते. पातळ पांढरा थर राहतो. वाळलेल्या पांढऱ्या फवारणीच्या खुणा असलेले पान, सोबत खऱ्या पानाचे छायाचित्र: फवारलेली ज्वारी, लातूर"]]}, {"p": [["slides/15.jpg", "अॅनिमेशन, 27 सेकंद: फवारणी पान कसे थंड करते. तोच सूर्य, दोन पाने, एक उघडे आणि एक फवारलेले. उघड्या पानात सूर्यप्रकाश आत शिरतो आणि उष्णता बनतो. एक: थर सूर्यप्रकाश परत पाठवतो. दोन: फवारणीतील पाण्याची वाफ होते आणि ती उष्णता घेऊन जाते. फवारलेले पान अधिक थंड राहते; किती थंड, ते लातूरमध्ये मोजले"]], "v": "video.mp4"}, {"p": [["slides/16.jpg", "पायरी 5.1. चार शेतकऱ्यांचे प्लॉट: गोंद्री, लोदगा आणि शिवणी बु., लातूर जिल्हा"]]}, {"p": [["slides/17.jpg", "पायरी 5.2. लातूरने काय दाखवले"]]}, {"p": [["slides/18.jpg", "पायरी 5.3. लातूरने काय दाखवले"]]}, {"p": [["slides/19.jpg", "पायरी 5.4. 2.2 °C: अधिक थंड · हरभरा · एक प्लॉट, पहिली नोंद"]]}, {"p": [["slides/20.jpg", "पायरी 5.5. लातूरने काय दाखवले"]]}, {"p": [["slides/21.jpg", "पायरी 5.6. लातूरने काय दाखवले"]]}, {"p": [["slides/22.jpg", "पायरी 6.1. आणखी दोन उपाय: मातीत बायोचार आणि शेतावर ठरावीक वेळेचा तुषार"]]}, {"p": [["slides/23.jpg", "पायरी 7.1. ज्वारी 27–32 °C ला: एका एकरातून 0.35 टन, पूर्ण उत्पादन"]]}, {"p": [["slides/24.jpg", "पायरी 7.2. ज्वारी 33–35 °C ला: 0.28 टन, 20% पर्यंत घट"]]}, {"p": [["slides/25.jpg", "पायरी 7.3. ज्वारी 36–38 °C ला: 0.18 टन, निम्म्यापर्यंत घट"]]}, {"p": [["slides/26.jpg", "पायरी 7.4. ज्वारी 40 °C आणि त्यावर: 0.1 टनापेक्षा कमी, जवळजवळ काहीच नाही"]]}, {"p": [["slides/27.jpg", "पायरी 7.5. हरभरा 20–28 °C ला: एका एकरातून 0.35 टन, पूर्ण उत्पादन"]]}, {"p": [["slides/28.jpg", "पायरी 7.6. हरभरा 30–32 °C ला: 0.28 टन, 20% पर्यंत घट"]]}, {"p": [["slides/29.jpg", "पायरी 7.7. हरभरा 33–35 °C ला: 0.18 टन, निम्म्यापर्यंत घट"]]}, {"p": [["slides/30.jpg", "पायरी 7.8. हरभरा 35 °C च्या वर: 0.1 टनापेक्षा कमी, जवळजवळ काहीच नाही"]]}, {"p": [["slides/31.jpg", "पायरी 7.9. हरभरा ज्वारीपेक्षा 3 °C आधीच निम्म्यापर्यंत दाणे गमावतो"]]}, {"p": [["slides/32.jpg", "पायरी 7.10. काही अंशच पीक ठरवतात. थंड पान दाणे वाचवते का? अहवाल: लातूरच्या प्लॉटवर 2.38 °C अधिक थंड"]]}, {"p": [["slides/33.jpg", "पायरी 8.1. याचा सर्वांना कसा फायदा होतो? एक शेत. शेतकरी: नुकसान होण्याआधी वापरता येणारे साधन, आधीच घरी असलेल्या पंपाने"], ["slides/34.jpg", "स्थानिक पुरवठादार व फवारणी करणारे: साहित्य आणि काम स्थानिकच राहते"], ["slides/35.jpg", "विद्यापीठे व कृषी विज्ञान केंद्रे: महाराष्ट्राच्या स्वतःच्या शेतांतील खुली माहिती"], ["slides/36.jpg", "राज्य: खर्चाआधी पुरावा; निकाल काहीही आला तरी प्रसिद्ध"], ["slides/37.jpg", "हा दुष्काळ: तो नुकताच सुरू झाला आहे. महाराष्ट्र जे मोजतो त्यावर कृती करतो"]]}, {"p": [["slides/38.jpg", "पायरी 9.1. दिवस 0. आपण आत्ताच सुरुवात करतो. आधी ज्वारी आणि हरभरा. हा दुष्काळ, हा हंगाम: आज शेतात उभे असलेले पीक. त्यानंतर लागवडीखालील प्रत्येक रोप. राज्यात 13.90 लाख हेक्टर रब्बी ज्वारी आणि 29.06 लाख हेक्टर हरभरा. आमचे लातूरचे प्लॉट आणि येणारी चाचणी याच दोन पिकांवर आहे. पार्श्वभूमी: तारणचा महाराष्ट्राचा भूपृष्ठ तापमान नकाशा, एप्रिल 2026"]]}, {"p": [["slides/39.jpg", "पायरी 9.2. दिवस 0. या हंगामात प्रत्येक रोपापर्यंत पोहोचण्यासाठी आत्ताच सोडवायच्या पाच समस्या"], ["slides/40.jpg", "समस्या 1. प्रत्येक रोप कुठे आहे? प्रत्येक शेत दाखवणारा एकही नकाशा नाही: पीक, त्याची अवस्था, त्याचे पाणी"], ["slides/41.jpg", "समस्या 2. आधी कोणती? उष्णता, पाणी आणि पिकाची अवस्था ठिकाणानुसार व आठवड्यानुसार बदलते. सगळीकडे एकाच वेळी पोहोचता येत नाही"], ["slides/42.jpg", "समस्या 3. कोणत्या पिकासाठी कोणते मिश्रण? आमच्या नोंदी लातूरच्या प्लॉटवरच्या आहेत. इतर प्रत्येक पिकाला व विभागाला स्वतःची मात्रा आणि वेळ लागेल"], ["slides/43.jpg", "समस्या 4. वेळेत कसे पोहोचायचे? माती, पंप, ड्रोन आणि प्रशिक्षित हात उष्णतेआधी योग्य ठिकाणी हवेत"], ["slides/44.jpg", "समस्या 5. उपाय चालला हे कसे कळेल? फवारलेल्या प्रत्येक प्लॉटची आधी आणि नंतरची नोंद, एकाच नोंदवहीत"]]}, {"p": [["slides/45.jpg", "पायरी 9.3. तारण. माहिती तुकड्यांत येते: एक उपग्रह चित्र, एक माती परीक्षण, एक ड्रोन सर्वेक्षण, एक तापमापकाची नोंद. एकटा कोणताही तुकडा काहीच ठरवत नाही"], ["slides/46.jpg", "तारण प्रत्येक तुकडा त्याच्या जागेशी जोडतो. महाराष्ट्र 9,275 षटकोनांत मांडला आहे; प्रत्येक तुकडा त्याच्या षटकोनात बसतो, तिथल्या इतर प्रत्येक तुकड्याशी जोडलेला. उष्णता, पाऊस व दुष्काळ, माती आणि हिरवेपणा आज उपलब्ध आहेत; पीक नकाशा, ड्रोन सर्वेक्षण, फवारणी नोंद आणि नोंदी या कार्यक्रमातून जोडल्या जातील. हाच दुवा माहितीचे कृती आराखड्यात रूपांतर करतो"]]}, {"p": [["slides/47.jpg", "पायरी 9.4. दिवस 0 पासून: कृती आराखडा. पाच समस्या, एक व्यासपीठ. तो याच हंगामात चालतो; प्रत्येक उत्तर पुढच्याला उपयोगी पडते"], ["slides/48.jpg", "पायरी 1. शोधा. उपग्रह चित्रे, ड्रोन सर्वेक्षणे आणि राज्याच्या नोंदी, प्रत्येक षटकोनाशी जोडलेल्या. तारण देतो: प्रत्येक शेत व पिकाचा एकच नकाशा"], ["slides/49.jpg", "पायरी 2. क्रम लावा. उष्णता, पाणी आणि पिकाची अवस्था, प्रत्येक षटकोनासाठी एकत्र वाचलेली. तारण देतो: आधी कुठे कृती करायची, आठवड्यागणिक"], ["slides/50.jpg", "पायरी 3. जुळवा. चाचणीतील प्रत्येक नोंद, पीक, ठिकाण आणि हवामानासह ठेवलेली. तारण देतो: प्रत्येक पिकासाठी मिश्रण आणि वेळ"], ["slides/51.jpg", "पायरी 4. पोहोचा. माती, पंप, ड्रोन आणि चालक, क्रमानुसार ठेवलेले. तारण देतो: फवारणीचे मार्ग आणि तारखा"], ["slides/52.jpg", "पायरी 5. सिद्ध करा. आधी आणि नंतरच्या नोंदी, त्याच नोंदवहीत परत. तारण देतो: पुरावा, आणि अधिक अचूक पुढची फवारणी. प्रत्येक नोंद पुढची फवारणी अधिक अचूक करते"]]}, {"p": [["slides/53.jpg", "पायरी 9.5. हा दुष्काळ, हा हंगाम. डिसेंबर 2026 ते मार्च 2027. मोजा, फेज 0 अहवालातून: प्रयोगशाळा, त्यानंतर लातूरमध्ये ज्वारी आणि हरभऱ्याच्या 48 प्लॉटवर चाचणी. लढा, प्रस्तावित, दिवस 0 पासून: प्रत्येक शेताचा नकाशा, उष्णता व पाण्यानुसार क्रम, प्रत्येक पिकासाठी मिश्रण आणि ड्रोन पद्धत, माती, पंप, ड्रोन आणि चालक, मग फवारणी आणि मोजणी, सर्वात उष्ण षटकोन आधी, प्रत्येक नोंद एकाच नोंदवहीत. या हंगामानंतर, फेज 0 अहवालातून: रब्बी 2027–28 मध्ये सर्व नऊ विभागांतील 90 शेते आणि जून 2028 मध्ये राज्य अहवाल. आपण हा दुष्काळ मोजत असतानाच त्याच्याशी लढतो. फवारलेले प्रत्येक शेत ही एक नोंदही आहे"]]}, {"p": [["slides/54.jpg", "पायरी 11.1. तीन मागण्या"]]}, {"p": [["slides/55.jpg", "पायरी 11.2. तीन मागण्या"]]}, {"p": [["slides/56.jpg", "पायरी 11.3. तीन मागण्या"]]}];
+const $ = s => document.querySelector(s), stage = $('#stage');
+$('#b').setAttribute('aria-label', T.back); $('#f').setAttribute('aria-label', T.next); $('#fs').setAttribute('aria-label', T.full); $('#again').textContent = T.retry;
+$('#b').title = T.back; $('#f').title = T.next; $('#fs').title = T.full;
+
+function fit() { const k = Math.min(innerWidth / 1920, innerHeight / 1080); stage.style.transform = 'scale(' + k + ') translate(-50%,-50%)'; }
+addEventListener('resize', fit); fit();
+
+// ---- every picture is loaded before the first slide is shown
+const pics = []; SL.forEach(s => s.p.forEach(p => pics.push(p)));
+const total = pics.length; let got = 0, failed = 0;
+function loadOne(p, tries) {
+  return new Promise(res => {
+    const im = new Image(); im.alt = p[1]; im.draggable = false; im.decoding = 'async';
+    im.onload = () => { p[2] = im; got++; progress(); res(true); };
+    im.onerror = () => { if (tries < 4) setTimeout(() => loadOne(p, tries + 1).then(res), 500 * (tries + 1)); else { failed++; res(false); } };
+    im.src = p[0] + (tries ? '?r=' + tries : '');
+  });
+}
+function progress() { $('#bar i').style.width = (100 * got / total) + '%'; $('#msg').textContent = T.load + ' · ' + got + ' / ' + total; }
+async function loadAll() {
+  failed = 0; $('#again').style.display = 'none'; progress();
+  const todo = pics.filter(p => !p[2]); let k = 0;
+  await Promise.all(Array.from({ length: 4 }, async () => { while (k < todo.length) await loadOne(todo[k++], 0); }));
+  if (failed) { $('#msg').textContent = T.fail; $('#again').style.display = 'inline-block'; return; }
+  build(); $('#load').classList.add('done');
+}
+$('#again').addEventListener('click', loadAll);
+
+// ---- the deck
+const els = []; let cur = -1, step = 0, vid = null;
+function build() {
+  SL.forEach((s, i) => {
+    const d = document.createElement('div'); d.className = 'slide';
+    s.p.forEach((p, k) => { if (k) p[2].className = 'step'; d.appendChild(p[2]); });
+    if (s.v) {
+      const v = document.createElement('video'); v.src = s.v; v.preload = 'auto'; v.playsInline = true; v.setAttribute('playsinline', ''); d.appendChild(v);
+      const pb = document.createElement('span'); pb.className = 'playbtn'; pb.setAttribute('role', 'img'); pb.setAttribute('aria-label', T.play); d.appendChild(pb); s.video = v;
+    }
+    stage.appendChild(d); els.push(d);
+  });
+  const h = parseInt(location.hash.slice(1), 10);
+  show(h >= 1 && h <= SL.length ? h - 1 : 0, 0);
+}
+function setSteps() { SL[cur].p.forEach((p, k) => { if (k) p[2].classList.toggle('in', k <= step); }); }
+function stopVideo() { if (vid) { vid.pause(); vid = null; } }
+function show(i, st) {
+  if (i < 0 || i >= SL.length) return;
+  stopVideo();
+  if (i !== cur) {
+    const old = els[cur];
+    if (old) { old.classList.remove('on'); old.classList.add('prev'); setTimeout(() => old.classList.remove('prev', 'playing'), 380); }
+    cur = i; step = st; setSteps();
+    els[cur].classList.remove('prev', 'playing'); els[cur].classList.add('on');
+    if (SL[cur].video) { try { SL[cur].video.currentTime = 0; } catch (e) {} }
+  } else { step = st; setSteps(); }
+  $('#n').textContent = (cur + 1) + ' / ' + SL.length;
+  try { history.replaceState(null, '', '#' + (cur + 1)); } catch (e) {}
+}
+function next() {
+  if (cur < 0) return; const s = SL[cur];
+  if (s.video && !els[cur].classList.contains('playing')) { els[cur].classList.add('playing'); vid = s.video; try { vid.currentTime = 0; } catch (e) {} const pr = vid.play(); if (pr && pr.catch) pr.catch(() => {}); return; }
+  if (step < s.p.length - 1) { step++; setSteps(); return; }
+  if (cur < SL.length - 1) show(cur + 1, 0);
+}
+function back() {
+  if (cur < 0) return; const s = SL[cur];
+  if (s.video && els[cur].classList.contains('playing')) { stopVideo(); els[cur].classList.remove('playing'); return; }
+  if (step > 0) { step--; setSteps(); return; }
+  if (cur > 0) show(cur - 1, SL[cur - 1].p.length - 1);
+}
+function full() { const d = document, e = d.documentElement; if (d.fullscreenElement || d.webkitFullscreenElement) (d.exitFullscreen || d.webkitExitFullscreen).call(d); else (e.requestFullscreen || e.webkitRequestFullscreen || (() => {})).call(e); }
+
+stage.addEventListener('click', next);
+$('#f').addEventListener('click', next); $('#b').addEventListener('click', back); $('#fs').addEventListener('click', full);
+addEventListener('keydown', e => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return; const k = e.key;
+  if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(k)) { if ((k === ' ' || k === 'Enter') && e.target.tagName === 'BUTTON') return; e.preventDefault(); next(); }
+  else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(k)) { e.preventDefault(); back(); }
+  else if (k === 'Home') { e.preventDefault(); show(0, 0); } else if (k === 'End') { e.preventDefault(); show(SL.length - 1, 0); }
+  else if (k === 'f' || k === 'F') { e.preventDefault(); full(); }
+});
+let tx = null, ty = 0, swiped = 0;
+stage.addEventListener('touchstart', e => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, { passive: true });
+stage.addEventListener('touchend', e => { if (tx === null) return; const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty; tx = null; if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) { swiped = Date.now(); dx < 0 ? next() : back(); } }, { passive: true });
+stage.addEventListener('click', e => { if (Date.now() - swiped < 400) e.stopImmediatePropagation(); }, true);
+
+let idle; function wake() { document.body.classList.remove('idle'); clearTimeout(idle); idle = setTimeout(() => document.body.classList.add('idle'), 2600); }
+addEventListener('mousemove', wake); addEventListener('touchstart', wake, { passive: true }); addEventListener('keydown', wake); wake();
+
+loadAll();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Project Heat Shield</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#07090c;overflow:hidden;color:#e9ecef;font:500 15px/1.4 system-ui,-apple-system,"Segoe UI","Noto Sans Devanagari",sans-serif;-webkit-tap-highlight-color:transparent}
+#stage{position:fixed;left:50%;top:50%;width:1920px;height:1080px;transform-origin:0 0;background:#07090c;overflow:hidden;cursor:pointer;user-select:none;-webkit-user-select:none}
+.slide{position:absolute;inset:0;visibility:hidden;opacity:0}
+.slide.on{visibility:visible;opacity:1;z-index:2;transition:opacity .32s ease}
+.slide.prev{visibility:visible;opacity:1;z-index:1}
+.slide img,.slide video{position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:contain;display:block}
+.slide img.step{opacity:0;transition:opacity .7s ease}
+.slide img.step.in{opacity:1}
+.slide video{opacity:0;transition:opacity .4s ease;background:#07090c}
+.slide.playing video{opacity:1}
+.playbtn{position:absolute;left:50%;top:50%;width:132px;height:132px;margin:-66px 0 0 -66px;border-radius:50%;border:2px solid rgba(255,255,255,.85);background:rgba(7,9,12,.55);transition:opacity .3s}
+.playbtn::after{content:"";position:absolute;left:52px;top:38px;border-style:solid;border-width:28px 0 28px 44px;border-color:transparent transparent transparent #fff}
+.slide.playing .playbtn{opacity:0}
+#ui{position:fixed;right:18px;bottom:16px;z-index:10;display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:999px;background:rgba(7,9,12,.72);border:1px solid rgba(255,255,255,.16);transition:opacity .35s}
+#ui button{appearance:none;border:0;background:transparent;color:#e9ecef;width:36px;height:36px;border-radius:50%;font:600 18px/1 system-ui,sans-serif;cursor:pointer;display:grid;place-items:center}
+#ui button:hover{background:rgba(255,255,255,.14)}
+#ui button:focus-visible{outline:2px solid #ffb648;outline-offset:1px}
+#n{min-width:64px;text-align:center;font-variant-numeric:tabular-nums;font-size:14px;color:#cfd6dc}
+body.idle #ui{opacity:0;pointer-events:none}
+body.idle #stage{cursor:none}
+#load{position:fixed;inset:0;z-index:20;background:#07090c;display:grid;place-items:center;transition:opacity .5s}
+#load.done{opacity:0;pointer-events:none}
+#load div{width:min(420px,78vw);text-align:center}
+#load h1{font:700 26px/1.2 system-ui,-apple-system,"Noto Sans Devanagari",sans-serif;margin:0 0 22px;letter-spacing:.01em}
+#bar{height:4px;border-radius:2px;background:rgba(255,255,255,.14);overflow:hidden}
+#bar i{display:block;height:100%;width:0;background:#ffb648;transition:width .25s}
+#msg{margin:14px 0 0;font-size:14px;color:#aab4bd;min-height:1.4em}
+#again{display:none;margin-top:16px;appearance:none;border:1px solid rgba(255,255,255,.4);background:transparent;color:#fff;font:600 15px/1 inherit;padding:11px 18px;border-radius:999px;cursor:pointer}
+@media (prefers-reduced-motion:reduce){.slide.on,.slide img.step,.slide video{transition:none}}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div id="ui"><button id="b" type="button">&#8249;</button><span id="n"></span><button id="f" type="button">&#8250;</button><button id="fs" type="button">&#x26F6;</button></div>
+<div id="load"><div><h1>Project Heat Shield</h1><div id="bar"><i></i></div><p id="msg"></p><button id="again" type="button"></button></div></div>
+<script>
+(() => {
+const T = {"load": "Loading", "of": "of", "fail": "Some slides did not load. Check the connection and try again.", "retry": "Try again", "back": "Back", "next": "Next", "full": "Full screen", "play": "Play the animation"}, SL = [{"p": [["slides/01.jpg", "Step 1.1. +2.5 °C: Sea surface of the central Pacific, above normal"]]}, {"p": [["slides/02.jpg", "Step 1.2. −19% Maharashtra monsoon rainfall, −40% Marathwada, on TĀRAṆ’s rainfall index map of the State"]]}, {"p": [["slides/03.jpg", "Step 1.3. 310 of 358 talukas declared drought-hit, 27% of the rabi area sown by 23 November, on TĀRAṆ’s rainfall index map of Marathwada"]]}, {"p": [["slides/04.jpg", "Step 2.1. Sunlight in, water out: An open leaf stays near the temperature of the air"]]}, {"p": [["slides/05.jpg", "Step 2.2. The soil dries from the top: Less water reaches the roots"]]}, {"p": [["slides/06.jpg", "Step 2.3. The pores close: The plant saves water, and loses its cooling"]]}, {"p": [["slides/07.jpg", "Step 2.4. The leaf heats: With its cooling stopped, sunlight becomes heat"]]}, {"p": [["slides/08.jpg", "Step 2.5. 39%: yield loss reported in हरभरा at 35 °C and above"]]}, {"p": [["slides/09.jpg", "Step 2.6. Help arrives after the loss: 13.90 lakh ha of रब्बी ज्वारी and 29.06 lakh ha of हरभरा"]]}, {"p": [["slides/10.jpg", "Step 3.1. The world’s answer: kaolin. A world map with pins on countries with published field studies of kaolin film on crops: United States, Chile, Brazil, South Africa, Italy, Egypt, Iran, Australia and New Zealand"], ["slides/11.jpg", "On the left, a photograph of raw kaolin, चिनी माती. On the right, the problem here: costly, and hard to find. So, a clay from here: मुलतानी माती"]]}, {"p": [["slides/12.jpg", "Step 3.4. The spray: 300 g मुलतानी माती, 200 g calcium carbonate, 5 mL sticker, 10 L water, beside a photograph of weighing and mixing the suspension. The first sprays cooled less; calcium carbonate was added to make the film brighter"]]}, {"p": [["slides/13.jpg", "Step 3.5. Sprayed by pump or by drone: The pump is what the trial used. The drone needs a few tests first."]]}, {"p": [["slides/14.jpg", "Step 3.6. The spray lands. The water dries. A thin white layer stays. A leaf with the dried white spray pattern, with an inset photograph of the real leaf: sprayed ज्वारी, Latur"]]}, {"p": [["slides/15.jpg", "Animation, 27 seconds: how the spray cools. Same sun, two leaves, one bare and one sprayed. On the bare leaf sunlight sinks in and becomes heat. One: the film sends sunlight back. Two: the spray’s water evaporates and carries heat away. The treated leaf runs cooler; how much cooler was measured in Latur"]], "v": "video.mp4"}, {"p": [["slides/16.jpg", "Step 5.1. Four farmers’ plots: Gondri, Lodga and Shivani Bk., Latur district"]]}, {"p": [["slides/17.jpg", "Step 5.2. What Latur showed"]]}, {"p": [["slides/18.jpg", "Step 5.3. What Latur showed"]]}, {"p": [["slides/19.jpg", "Step 5.4. 2.2 °C: cooler · हरभरा · one plot, a first reading"]]}, {"p": [["slides/20.jpg", "Step 5.5. What Latur showed"]]}, {"p": [["slides/21.jpg", "Step 5.6. What Latur showed"]]}, {"p": [["slides/22.jpg", "Step 6.1. Two more levers: biochar in the soil and a timed mist over a field"]]}, {"p": [["slides/23.jpg", "Step 7.1. ज्वारी at 27–32 °C: 0.35 tonne from one acre, full yield"]]}, {"p": [["slides/24.jpg", "Step 7.2. ज्वारी at 33–35 °C: 0.28 tonne, up to 20% less"]]}, {"p": [["slides/25.jpg", "Step 7.3. ज्वारी at 36–38 °C: 0.18 tonne, up to half gone"]]}, {"p": [["slides/26.jpg", "Step 7.4. ज्वारी at 40 °C and above: under 0.1 tonne, almost nothing"]]}, {"p": [["slides/27.jpg", "Step 7.5. हरभरा at 20–28 °C: 0.35 tonne from one acre, full yield"]]}, {"p": [["slides/28.jpg", "Step 7.6. हरभरा at 30–32 °C: 0.28 tonne, up to 20% less"]]}, {"p": [["slides/29.jpg", "Step 7.7. हरभरा at 33–35 °C: 0.18 tonne, up to half gone"]]}, {"p": [["slides/30.jpg", "Step 7.8. हरभरा above 35 °C: under 0.1 tonne, almost nothing"]]}, {"p": [["slides/31.jpg", "Step 7.9. हरभरा loses up to half its grain 3 °C earlier than ज्वारी"]]}, {"p": [["slides/32.jpg", "Step 7.10. A few degrees decide the harvest. Does a cooler leaf save the grain? Report: 2.38 °C cooler on the Latur plots"]]}, {"p": [["slides/33.jpg", "Step 8.1. How does it benefit everyone? One field. The farmer: something to use before the loss, with a pump already owned"], ["slides/34.jpg", "Local suppliers and spray operators: the material and the work stay local"], ["slides/35.jpg", "Universities and KVKs: open data from Maharashtra’s own fields"], ["slides/36.jpg", "The State: evidence before spending, with results published either way"], ["slides/37.jpg", "This drought: it has just begun. Maharashtra acts on what it measures"]]}, {"p": [["slides/38.jpg", "Step 9.1. Day 0. We start now. ज्वारी and हरभरा first. This drought, this season: the crop standing in the field today. Then every plant under cultivation. 13.90 lakh ha of रब्बी ज्वारी and 29.06 lakh ha of हरभरा in the State. Our Latur plots and the coming trial are on these two crops. Background: TĀRAṆ Maharashtra map of land surface temperature, April 2026"]]}, {"p": [["slides/39.jpg", "Step 9.2. Day 0. Five problems to solve now, to reach every plant this season"], ["slides/40.jpg", "Problem 1. Where is every plant? No single map shows every field: the crop, its stage, its water"], ["slides/41.jpg", "Problem 2. Which ones first? Heat, water and crop stage differ by place and by week. We cannot reach all at once"], ["slides/42.jpg", "Problem 3. What mix, for which crop? Our readings are from the Latur plots. Every other crop and zone needs its own dose and timing"], ["slides/43.jpg", "Problem 4. How do we reach them in time? Clay, pumps, drones and trained hands have to be in the right place before the heat"], ["slides/44.jpg", "Problem 5. How do we know it worked? Every sprayed plot needs a reading, before and after, kept in one record"]]}, {"p": [["slides/45.jpg", "Step 9.3. TĀRAṆ. Data comes in pieces: a satellite picture, a soil test, a drone survey, a thermometer reading. Each one alone decides nothing"], ["slides/46.jpg", "TĀRAṆ ties each piece to its place. Maharashtra is held as 9,275 hexagons; every piece sits in its hexagon, linked to every other piece there. Heat, rain and drought, soil and greenness are held today; crop map, drone survey, spray record and readings are added by this programme. That link turns data into a line of action"]]}, {"p": [["slides/47.jpg", "Step 9.4. From Day 0: the line of action. Five problems, one platform. It runs this season; each answer feeds the next"], ["slides/48.jpg", "Step 1. Find. Satellite pictures, drone surveys and State records, tied to each hexagon. TĀRAṆ gives one map of every field and crop"], ["slides/49.jpg", "Step 2. Rank. Heat, water and crop stage, read together for each hexagon. TĀRAṆ gives where to act first, week by week"], ["slides/50.jpg", "Step 3. Match. Every trial reading, kept against the crop, the place and the weather. TĀRAṆ gives the mix and timing for each crop"], ["slides/51.jpg", "Step 4. Reach. Clay, pumps, drones and operators, placed against the ranking. TĀRAṆ gives spray routes and dates"], ["slides/52.jpg", "Step 5. Prove. Readings before and after, back into the same record. TĀRAṆ gives proof, and a sharper next spray. Every reading sharpens the next spray"]]}, {"p": [["slides/53.jpg", "Step 9.5. This drought, this season. December 2026 to March 2027. Measure, from the Phase 0 report: the laboratory, then the trial in Latur on 48 plots of ज्वारी and हरभरा. Fight, proposed, from Day 0: map every field, rank by heat and water, the mix for each crop and the drone method, clay, pumps, drones and operators, then spray and measure, the hottest hexagons first, every reading into one record. After this season, from the Phase 0 report: 90 farms in all nine zones in rabi 2027–28 and the State report in June 2028. We fight this drought while we measure it. Every sprayed field is also a reading"]]}, {"p": [["slides/54.jpg", "Step 11.1. Three asks"]]}, {"p": [["slides/55.jpg", "Step 11.2. Three asks"]]}, {"p": [["slides/56.jpg", "Step 11.3. Three asks"]]}];
+const $ = s => document.querySelector(s), stage = $('#stage');
+$('#b').setAttribute('aria-label', T.back); $('#f').setAttribute('aria-label', T.next); $('#fs').setAttribute('aria-label', T.full); $('#again').textContent = T.retry;
+$('#b').title = T.back; $('#f').title = T.next; $('#fs').title = T.full;
+
+function fit() { const k = Math.min(innerWidth / 1920, innerHeight / 1080); stage.style.transform = 'scale(' + k + ') translate(-50%,-50%)'; }
+addEventListener('resize', fit); fit();
+
+// ---- every picture is loaded before the first slide is shown
+const pics = []; SL.forEach(s => s.p.forEach(p => pics.push(p)));
+const total = pics.length; let got = 0, failed = 0;
+function loadOne(p, tries) {
+  return new Promise(res => {
+    const im = new Image(); im.alt = p[1]; im.draggable = false; im.decoding = 'async';
+    im.onload = () => { p[2] = im; got++; progress(); res(true); };
+    im.onerror = () => { if (tries < 4) setTimeout(() => loadOne(p, tries + 1).then(res), 500 * (tries + 1)); else { failed++; res(false); } };
+    im.src = p[0] + (tries ? '?r=' + tries : '');
+  });
+}
+function progress() { $('#bar i').style.width = (100 * got / total) + '%'; $('#msg').textContent = T.load + ' · ' + got + ' / ' + total; }
+async function loadAll() {
+  failed = 0; $('#again').style.display = 'none'; progress();
+  const todo = pics.filter(p => !p[2]); let k = 0;
+  await Promise.all(Array.from({ length: 4 }, async () => { while (k < todo.length) await loadOne(todo[k++], 0); }));
+  if (failed) { $('#msg').textContent = T.fail; $('#again').style.display = 'inline-block'; return; }
+  build(); $('#load').classList.add('done');
+}
+$('#again').addEventListener('click', loadAll);
+
+// ---- the deck
+const els = []; let cur = -1, step = 0, vid = null;
+function build() {
+  SL.forEach((s, i) => {
+    const d = document.createElement('div'); d.className = 'slide';
+    s.p.forEach((p, k) => { if (k) p[2].className = 'step'; d.appendChild(p[2]); });
+    if (s.v) {
+      const v = document.createElement('video'); v.src = s.v; v.preload = 'auto'; v.playsInline = true; v.setAttribute('playsinline', ''); d.appendChild(v);
+      const pb = document.createElement('span'); pb.className = 'playbtn'; pb.setAttribute('role', 'img'); pb.setAttribute('aria-label', T.play); d.appendChild(pb); s.video = v;
+    }
+    stage.appendChild(d); els.push(d);
+  });
+  const h = parseInt(location.hash.slice(1), 10);
+  show(h >= 1 && h <= SL.length ? h - 1 : 0, 0);
+}
+function setSteps() { SL[cur].p.forEach((p, k) => { if (k) p[2].classList.toggle('in', k <= step); }); }
+function stopVideo() { if (vid) { vid.pause(); vid = null; } }
+function show(i, st) {
+  if (i < 0 || i >= SL.length) return;
+  stopVideo();
+  if (i !== cur) {
+    const old = els[cur];
+    if (old) { old.classList.remove('on'); old.classList.add('prev'); setTimeout(() => old.classList.remove('prev', 'playing'), 380); }
+    cur = i; step = st; setSteps();
+    els[cur].classList.remove('prev', 'playing'); els[cur].classList.add('on');
+    if (SL[cur].video) { try { SL[cur].video.currentTime = 0; } catch (e) {} }
+  } else { step = st; setSteps(); }
+  $('#n').textContent = (cur + 1) + ' / ' + SL.length;
+  try { history.replaceState(null, '', '#' + (cur + 1)); } catch (e) {}
+}
+function next() {
+  if (cur < 0) return; const s = SL[cur];
+  if (s.video && !els[cur].classList.contains('playing')) { els[cur].classList.add('playing'); vid = s.video; try { vid.currentTime = 0; } catch (e) {} const pr = vid.play(); if (pr && pr.catch) pr.catch(() => {}); return; }
+  if (step < s.p.length - 1) { step++; setSteps(); return; }
+  if (cur < SL.length - 1) show(cur + 1, 0);
+}
+function back() {
+  if (cur < 0) return; const s = SL[cur];
+  if (s.video && els[cur].classList.contains('playing')) { stopVideo(); els[cur].classList.remove('playing'); return; }
+  if (step > 0) { step--; setSteps(); return; }
+  if (cur > 0) show(cur - 1, SL[cur - 1].p.length - 1);
+}
+function full() { const d = document, e = d.documentElement; if (d.fullscreenElement || d.webkitFullscreenElement) (d.exitFullscreen || d.webkitExitFullscreen).call(d); else (e.requestFullscreen || e.webkitRequestFullscreen || (() => {})).call(e); }
+
+stage.addEventListener('click', next);
+$('#f').addEventListener('click', next); $('#b').addEventListener('click', back); $('#fs').addEventListener('click', full);
+addEventListener('keydown', e => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return; const k = e.key;
+  if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(k)) { if ((k === ' ' || k === 'Enter') && e.target.tagName === 'BUTTON') return; e.preventDefault(); next(); }
+  else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(k)) { e.preventDefault(); back(); }
+  else if (k === 'Home') { e.preventDefault(); show(0, 0); } else if (k === 'End') { e.preventDefault(); show(SL.length - 1, 0); }
+  else if (k === 'f' || k === 'F') { e.preventDefault(); full(); }
+});
+let tx = null, ty = 0, swiped = 0;
+stage.addEventListener('touchstart', e => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, { passive: true });
+stage.addEventListener('touchend', e => { if (tx === null) return; const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty; tx = null; if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) { swiped = Date.now(); dx < 0 ? next() : back(); } }, { passive: true });
+stage.addEventListener('click', e => { if (Date.now() - swiped < 400) e.stopImmediatePropagation(); }, true);
+
+let idle; function wake() { document.body.classList.remove('idle'); clearTimeout(idle); idle = setTimeout(() => document.body.classList.add('idle'), 2600); }
+addEventListener('mousemove', wake); addEventListener('touchstart', wake, { passive: true }); addEventListener('keydown', wake); wake();
+
+loadAll();
+})();
+</script>
+</body>
+</html>
