@@ -49,7 +49,7 @@
   // the field video, added on the presenter's word, 10 December: it plays once and holds its last frame
   let vd;
   G.scene('fvid', { cls: 'fvid', html: '<div class="scr"><video id="fvid" playsinline preload="auto"></video></div>',
-    init(el) { vd = el.querySelector('video'); (G.waits = G.waits || []).push(fetch('video/field_landscape.mp4').then(r => r.blob()).then(b => new Promise(res => { vd.src = URL.createObjectURL(b); vd.addEventListener('loadeddata', res, { once: true }); setTimeout(res, 15000); })).catch(() => { vd.src = 'video/field_landscape.mp4'; })); },
+    init(el) { vd = el.querySelector('video'); (G.waits = G.waits || []).push(fetch(/novid=/.test(location.search) ? 'video/none' : 'video/field_landscape.mp4').then(r => { if (!r.ok) throw 0; return r.blob(); }).catch(() => Promise.all(Array.from({ length: 7 }, (_, i) => fetch((/novid=2/.test(location.search) ? 'video/none' : 'video/web.part') + String(i).padStart(2, '0')).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }))).then(p => new Blob(p, { type: 'video/mp4' }))).then(b => new Promise(res => { vd.src = URL.createObjectURL(b); vd.addEventListener('loadeddata', res, { once: true }); setTimeout(res, 15000); })).catch(() => { const i = G.steps.findIndex(s => s.scene === 'fvid'); if (i >= 0) G.steps.splice(i, 1); })); },
     step(k, ctx) { try { vd.currentTime = 0; } catch (e) { } if (ctx.instant) return; setTimeout(() => { const p = vd.play(); if (p && p.catch) p.catch(() => { vd.muted = true; vd.play().catch(() => { }); }); }, 900); },
     leave() { vd.pause(); } });
   G.add({ id: '5.6', n: 20.5, q: Q, tag: 'Field video', scene: 'fvid', k: 0, world: 0,

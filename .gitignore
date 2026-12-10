@@ -8,3 +8,6 @@ assets/img_originals/
 # check sheets and the engine test page stay on the Mac
 grand/_check/
 grand/test.html
+# the full-size field video stays on the Mac; the site carries the smaller copy
+grand/video/field_landscape.mp4
+grand/video/field_landscape_web.mp4
